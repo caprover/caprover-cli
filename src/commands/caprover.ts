@@ -26,6 +26,7 @@ import Logout from './logout'
 import Deploy from './deploy'
 import ServerSetup from './serversetup'
 import Api from './api'
+import connect from '../connect'
 
 console.log('')
 console.log('')
@@ -43,6 +44,15 @@ const commands: Command[] = [
     new Api(program)
 ]
 commands.forEach((c) => c.build())
+
+program
+    .command('connect <name>')
+    .description('Verify a saved profile and sign in again if needed')
+    .action((name: string) =>
+        connect(name).catch((error) =>
+            StdOutUtil.printError(error.message, true)
+        )
+    )
 
 // Error on unknown commands
 program.on('command:*', () => {

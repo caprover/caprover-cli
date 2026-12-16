@@ -12,6 +12,17 @@ Fore more information see CapRover.com
 
 Always refer to the documentation bundled in CLI as it is the most updated one. You can view the help by `caprover --help` or `caprover deploy --help` or etc.
 
+## Verify a saved login
+
+Run `caprover connect <name>` with a profile from `caprover list`. The CLI
+checks access to the application list without printing the applications.
+If the server rejects the saved token, the CLI prompts for your password
+and a one-time code if required. Network failures leave the login intact.
+Use `caprover login` first for a new server.
+
+From a checkout, run `npm ci`, `npm run build`, then `./connect.command <name>`.
+Run the authentication tests with `node --test test/auth.test.js`.
+
 ## Getting started
 
 This guide assumes that you have started CapRover on a linux server and setup your DNS (see [CapRover Setup](https://caprover.com/docs/get-started.html#caprover-setup)).

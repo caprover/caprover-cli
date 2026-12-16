@@ -17,8 +17,7 @@ export default class HttpClient {
     constructor(
         private baseUrl: string,
         private appToken: string | undefined,
-        private authToken: string,
-        private onAuthFailure: () => Promise<any>
+        private authToken: string
     ) {
         //
     }
@@ -65,23 +64,6 @@ export default class HttpClient {
                 })
                 .then(function () {
                     return self.fetchInternal(method, endpoint, variables) //
-                })
-                .then(function (data) {
-                    if (
-                        data.status === ErrorFactory.STATUS_AUTH_TOKEN_INVALID
-                    ) {
-                        return self
-                            .onAuthFailure() //
-                            .then(function () {
-                                return self
-                                    .fetchInternal(method, endpoint, variables)
-                                    .then(function (newRequestResponse) {
-                                        return newRequestResponse
-                                    })
-                            })
-                    } else {
-                        return data
-                    }
                 })
                 .then(function (data) {
                     if (

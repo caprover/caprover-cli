@@ -8,15 +8,6 @@ import * as fs from 'fs-extra'
 import IBuildLogs from '../models/IBuildLogs'
 
 export default class ApiManager {
-    private static lastKnownPassword: string = process.env
-        .REACT_APP_DEFAULT_PASSWORD
-        ? process.env.REACT_APP_DEFAULT_PASSWORD + ''
-        : 'captain42'
-    private static authToken: string = !!process.env.REACT_APP_IS_DEBUG
-        ? // tslint:disable-next-line: max-line-length
-          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7Im5hbWVzcGFjZSI6ImNhcHRhaW4iLCJ0b2tlblZlcnNpb24iOiI5NmRjM2U1MC00ZDk3LTRkNmItYTIzMS04MmNiZjY0ZTA2NTYifSwiaWF0IjoxNTQ1OTg0MDQwLCJleHAiOjE1ODE5ODQwNDB9.uGJyhb2JYsdw9toyMKX28bLVuB0PhnS2POwEjKpchww'
-        : ''
-
     private http: HttpClient
 
     constructor(
@@ -24,16 +15,7 @@ export default class ApiManager {
         private appToken: string | undefined,
         private authTokenSaver: (authToken: string) => Promise<void>
     ) {
-        const self = this
-
-        this.http = new HttpClient(
-            baseUrl,
-            appToken,
-            ApiManager.authToken,
-            function () {
-                return self.getAuthToken(ApiManager.lastKnownPassword)
-            }
-        )
+        this.http = new HttpClient(baseUrl, appToken, '')
     }
 
     callApi(
@@ -51,17 +33,11 @@ export default class ApiManager {
     }
 
     setAuthToken(authToken: string) {
-        ApiManager.authToken = authToken
         this.http.setAuthToken(authToken)
     }
 
-    static isLoggedIn() {
-        return !!ApiManager.authToken
-    }
-
-    getAuthToken(password: string) {
+    getAuthToken(password: string, otpToken = process.env.CAPROVER_OTP_TOKEN) {
         const http = this.http
-        ApiManager.lastKnownPassword = password
         let authTokenFetched = ''
 
         const self = this
@@ -69,7 +45,7 @@ export default class ApiManager {
             .then(
                 http.fetch(http.POST, '/login', {
                     password,
-                    otpToken: process.env.CAPROVER_OTP_TOKEN
+                    otpToken
                 })
             )
             .then(function (data) {
