@@ -174,13 +174,17 @@ export default class CliHelper {
             try {
                 await CliApiManager.get(machine).getAllApps() // Get data with stored token
             } catch (e) {
-                // Error getting data: token expired
+                if (
+                    e.captainStatus !== ErrorFactory.STATUS_AUTH_TOKEN_INVALID
+                ) {
+                    throw e
+                }
                 StdOutUtil.printWarning(
                     `Your auth token for ${StdOutUtil.getColoredMachine(
                         machine
-                    )} is not valid anymore, try to login again...`
+                    )} was rejected by CapRover (1106). Sign in again.`
                 )
-                machine.authToken = '' // Remove expired token
+                machine.authToken = ''
                 if (password) {
                     // If password provided
                     await CliApiManager.get(machine).getAuthToken(password) // Do auth
